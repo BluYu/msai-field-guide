@@ -50,7 +50,7 @@ svg text{stroke:none}
 @media(max-width:640px){.hright{flex-direction:row;align-items:center;justify-content:space-between}}
 .gems{display:flex;gap:22px}
 .gems .hg{position:relative;width:62px;height:66px;display:grid;place-items:center;cursor:pointer}.gems .hg canvas.live{position:absolute;left:-19px;top:-17px;width:100px;height:100px;opacity:0;transition:opacity .7s}.gems .hg.on canvas.live{opacity:1}
-.gems{position:relative}.gem3d .strip a i,.gem3d .num::before,.gem3d .chain b::before,.gem3d .sl span i{filter:drop-shadow(0 0 2px var(--gglow)) drop-shadow(0 0 6px var(--gglow))}.gem3d .gems::before{content:"";position:absolute;left:-40px;right:-30px;top:32px;height:2px;background:var(--gline);opacity:.9}.gem3d .strip a:hover i{transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 0 6px var(--c))}
+.gems{position:relative}.gem3d .strip a i,.gem3d .num::before,.gem3d .chain b::before,.gem3d .sl span i{filter:drop-shadow(0 0 2px var(--gglow)) drop-shadow(0 0 6px var(--gglow))}.gem3d .strip a:hover i{transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 0 6px var(--c))}
 @media(max-width:640px){.top .glass{grid-template-columns:1fr}}
 .strip{position:sticky;top:0;z-index:20;padding:8px max(5vw,16px) 0}
 .strip .glass{max-width:1180px;margin:0 auto;border-radius:999px;padding:6px;--glassa:light-dark(70%,55%)}
@@ -276,7 +276,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CV={money:'var(--money)',customers:'var(--cust)',tech:'var(--tech)',decisions:'var(--dec)'};
 const SEC=[{id:'overview',name:'The big picture'},{id:'money',name:'Money',c:CV.money},{id:'customers',name:'Customers and reputation',c:CV.customers},{id:'tech',name:'Technology and data',c:CV.tech},{id:'decisions',name:'Big decisions',c:CV.decisions},{id:'play',name:'Play: run a company',cls:'play'}];
-const GV={money:'var(--gem-money)',customers:'var(--gem-cust)',tech:'var(--gem-tech)',decisions:'var(--gem-dec)'};$('#hgems').innerHTML='<span class="hg"></span>'.repeat(4);setTimeout(()=>{if(!document.documentElement.classList.contains('gem3d'))document.documentElement.classList.add('nogem')},9000);
+const GV={money:'var(--gem-money)',customers:'var(--gem-cust)',tech:'var(--gem-tech)',decisions:'var(--gem-dec)'};$('#hgems').innerHTML='<span class="hg"></span>'.repeat(4);setTimeout(()=>{if(!window.__gemStart)document.documentElement.classList.add('nogem')},15000);
 
 /* sky: space at night, shimmering water by day */
 const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -764,6 +764,7 @@ render();
 import * as THREE from 'three';
 import {ConvexGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/ConvexGeometry.js';
 import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js';
+window.__gemStart=1;
 import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
 try{
 const N=60,S=128,root=document.documentElement,still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -774,7 +775,7 @@ const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,5.6);cam.
 let sd=1;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
 const quartz=seed=>{sd=seed;const pts=[],tw=rn()*.5,rad=.44,lean=(rn()-.5)*.2;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+tw,rr=rad*(.88+rn()*.22);pts.push(new THREE.Vector3(Math.cos(a)*rr,-1.0+rn()*.1,Math.sin(a)*rr));const r2=rad*(.92+rn()*.18);pts.push(new THREE.Vector3(Math.cos(a)*r2,.3+rn()*.15,Math.sin(a)*r2))}pts.push(new THREE.Vector3(lean,1.12,lean*.4));const g=new ConvexGeometry(pts);g.computeVertexNormals();return g};
 const GEO={money:()=>quartz(11),cust:()=>{const g=new THREE.SphereGeometry(.8,160,120),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const tw=Math.atan2(n.z,n.x)+n.y*2.4;const side=Math.max(0,n.x*.7+n.y*.5+.2);const rip=Math.sin(tw*5+n.y*3)*.065*side+Math.sin(n.y*7+tw*2)*.035;const bulge=.06*Math.sin(n.x*2.1+1)+.05*Math.cos(n.z*2.7);v.copy(n.multiplyScalar(.8*(1+rip+bulge)));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g},tech:()=>{const g=new THREE.BoxGeometry(1.15,1.15,1.15).toNonIndexed();g.computeVertexNormals();return g},dec:()=>{const g=new THREE.ConeGeometry(.95,1.7,4,1).toNonIndexed();g.computeVertexNormals();g.translate(0,-.1,0);return g}};
-const PAL={dark:{money:'#4f7dff',cust:'#8a63ff',tech:'#c74dff',dec:'#ff4fa8',line:'#f2ece4'},light:{money:'#ff3b3b',cust:'#ff6a1f',tech:'#ff9d00',dec:'#ffcc1a',line:'#141414'}};
+const PAL={dark:{money:'#4f7dff',cust:'#8a63ff',tech:'#c74dff',dec:'#ff4fa8',line:'#8a8e9e'},light:{money:'#ff3b3b',cust:'#ff6a1f',tech:'#ff9d00',dec:'#ffcc1a',line:'#2a2724'}};
 const glass=(k,m)=>{const sph=k==='cust';return new THREE.MeshPhysicalMaterial({color:'#ffffff',metalness:0,roughness:sph?.05:0,transmission:1,thickness:sph?1.6:1.5,ior:sph?1.5:1.55,dispersion:sph?7:4,attenuationColor:new THREE.Color('#ffffff'),attenuationDistance:10,specularIntensity:1,specularColor:new THREE.Color('#ffffff'),iridescence:sph?.9:0,iridescenceIOR:1.35,iridescenceThicknessRange:[200,700],clearcoat:sph?.6:(k==='tech'?.15:.45),clearcoatRoughness:0,envMap:ENV,envMapIntensity:(m==='dark'?.6:.45)*(sph?.9:(k==='tech'?.45:1.15)),flatShading:k!=='cust'})};
 const TV=`varying vec3 vN;varying vec3 vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vP=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
 const TF=`uniform vec3 rim;uniform vec3 rim2;uniform vec3 glow;uniform float light;uniform float smoothN;uniform float fw;varying vec3 vN;varying vec3 vP;
@@ -799,7 +800,13 @@ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32
 g.add(Object.assign(new THREE.LineSegments(gg,glintShader(m)),{renderOrder:4}))}objs[m][k]=g}
 /* the line behind: something for the glass to bend */
 const backs={};for(const m of ['dark','light']){const bp=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({color:m==='dark'?'#000000':'#ffffff',toneMapped:false}));bp.position.z=-4;backs[m]=bp}
-const lines={};for(const m of ['dark','light']){const lg=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color:PAL[m].line,toneMapped:false});const l1=new THREE.Mesh(new THREE.BoxGeometry(12,.075,.02),mat);l1.position.set(0,0,-1.6);lg.add(l1);lines[m]=lg}
+/* each crystal draws only its own stretch of the line, so neighbours meet without overlapping; the outer two fade the line out */
+const LV=`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const LF=`uniform vec3 col;uniform vec3 bg;uniform float x0;uniform float x1;uniform float fl;uniform float fr;uniform float W;
+void main(){float x=gl_FragCoord.x/W;if(x<x0||x>x1)discard;float f=1.0;if(fl>.5)f*=smoothstep(x0,x0+.34,x);if(fr>.5)f*=smoothstep(x1,x1-.34,x);gl_FragColor=vec4(mix(bg,col,f),1.0);
+#include <colorspace_fragment>
+}`;
+const lines={};for(const m of ['dark','light']){const mat=new THREE.ShaderMaterial({vertexShader:LV,fragmentShader:LF,uniforms:{col:{value:new THREE.Color(PAL[m].line)},bg:{value:new THREE.Color(m==='dark'?'#000000':'#ffffff')},x0:{value:0},x1:{value:1},fl:{value:0},fr:{value:0},W:{value:200}},toneMapped:false});const l1=new THREE.Mesh(new THREE.BoxGeometry(12,.06,.02),mat);l1.position.set(0,0,-1.6);lines[m]=l1}
 /* turn the black (dark) or white (light) backdrop into real transparency on the GPU, so the glass composites over the page */
 const L=200;r.setSize(L,L);const KS=['money','cust','tech','dec'];
 const fbt=new THREE.FramebufferTexture(L,L);
@@ -815,17 +822,17 @@ for(let c=0;c<n&&J.i<N;c++,J.i++){pose(o,J.i/N*Math.PI*2);shot(m,1.9);J.g.drawIm
 if(J.i<N)return false;url[m][k]=J.sh.toDataURL('image/png');delete job[id];return true};
 const probe=document.getElementById('probe');const modeNow=()=>getComputedStyle(probe).color==='rgb(255, 255, 255)'?'dark':'light';let curMode='';
 const show=m=>{if(m!==curMode||!KS.every(k=>url[m][k]))return;for(const k of KS)root.style.setProperty('--gem-'+k,`url(${url[m][k]})`);root.classList.add('gem3d');root.classList.remove('nogem')};
-const applyMode=()=>{const m=modeNow();if(m===curMode)return;const first=!curMode;curMode=m;root.style.setProperty('--gline',PAL[m].line);root.style.setProperty('--gglow',m==='dark'?'rgba(225,232,255,.85)':'rgba(40,50,80,.45)');window.__redrawBridge&&window.__redrawBridge();if(!first){for(const k of KS)bakeSome(m,k,N);show(m)}};
+const applyMode=()=>{const m=modeNow();if(m===curMode)return;const first=!curMode;curMode=m;root.style.setProperty('--gglow',m==='dark'?'rgba(225,232,255,.85)':'rgba(40,50,80,.45)');window.__redrawBridge&&window.__redrawBridge();if(!first){for(const k of KS)bakeSome(m,k,N);show(m)}};
 applyMode();setInterval(applyMode,400);
 const Q=[...KS.map(k=>[curMode,k]),...KS.map(k=>[curMode==='dark'?'light':'dark',k])];
 const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:250}):f=>setTimeout(f,30);
-const step=()=>{while(Q.length&&url[Q[0][0]][Q[0][1]])Q.shift();if(!Q.length)return;if(bakeSome(Q[0][0],Q[0][1],8))show(curMode);idle(step)};
+const step=()=>{while(Q.length&&url[Q[0][0]][Q[0][1]])Q.shift();if(!Q.length)return;const mine=Q[0][0]===curMode;if(bakeSome(Q[0][0],Q[0][1],mine?15:8))show(curMode);mine?setTimeout(step,0):idle(step)};
 /* the big header crystals: rendered live so they can react to the cursor */
 const hs=[...document.querySelectorAll('#hgems .hg')];
 const live=hs.map((el,i)=>{const cv=document.createElement('canvas');cv.width=L;cv.height=L;cv.className='live';el.appendChild(cv);const st={el,ctx:cv.getContext('2d'),k:KS[i],a:i*1.3,sp:.007,tx:0,ty:0,rx:0,ry:0,hov:false,sc:1};
 el.addEventListener('pointerenter',()=>st.hov=true);el.addEventListener('pointerleave',()=>{st.hov=false;st.tx=0;st.ty=0});el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();st.tx=((e.clientY-b.top)/b.height-.5)*.9;st.ty=((e.clientX-b.left)/b.width-.5)*1.2});return st});
 const frame=()=>{const md=curMode||'dark',src=r.domElement;r.toneMapping=md==='dark'?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;sc.add(lines[md]);sc.add(backs[md]);for(const st of live){st.sp+=((st.hov?.03:.006)-st.sp)*.06;st.a+=still.matches?0:st.sp;st.rx+=(st.tx-st.rx)*.12;st.ry+=(st.ty-st.ry)*.12;st.sc+=((st.hov?1.1:1)-st.sc)*.12;
-const o=objs[md][st.k];pose(o,st.a);o.rotation.x+=st.rx;o.rotation.y+=st.ry;o.scale.setScalar(st.sc);sc.add(o);shot(md,1);sc.remove(o);const c2=st.ctx;c2.clearRect(0,0,L,L);c2.save();c2.shadowColor=md==='dark'?'rgba(150,175,255,.5)':'rgba(255,170,40,.55)';c2.shadowBlur=md==='dark'?9:14;c2.drawImage(src,0,0);c2.restore();if(st.k!=='cust'){c2.save();c2.globalCompositeOperation='lighter';c2.globalAlpha=md==='dark'?.55:.4;c2.filter='brightness(.85) contrast(7) blur(5px)';c2.drawImage(src,0,0);c2.filter='brightness(.9) contrast(9) blur(1.2px)';c2.globalAlpha=md==='dark'?.5:.35;c2.drawImage(src,0,0);c2.restore()}}sc.remove(lines[md]);sc.remove(backs[md])};
+const lu=lines[md].material.uniforms,gi=live.indexOf(st);lu.x0.value=.08;lu.x1.value=.92;lu.fl.value=gi===0?1:0;lu.fr.value=gi===live.length-1?1:0;const o=objs[md][st.k];pose(o,st.a);o.rotation.x+=st.rx;o.rotation.y+=st.ry;o.scale.setScalar(st.sc);sc.add(o);shot(md,1);sc.remove(o);const c2=st.ctx;c2.clearRect(0,0,L,L);c2.save();c2.shadowColor=md==='dark'?'rgba(150,175,255,.5)':'rgba(255,170,40,.55)';c2.shadowBlur=md==='dark'?9:14;c2.drawImage(src,0,0);c2.restore();if(st.k!=='cust'){c2.save();c2.globalCompositeOperation='lighter';c2.globalAlpha=md==='dark'?.55:.4;c2.filter='brightness(.85) contrast(7) blur(5px)';c2.drawImage(src,0,0);c2.filter='brightness(.9) contrast(9) blur(1.2px)';c2.globalAlpha=md==='dark'?.5:.35;c2.drawImage(src,0,0);c2.restore()}}sc.remove(lines[md]);sc.remove(backs[md])};
 let last=0,onScreen=true;new IntersectionObserver(es=>{onScreen=es[0].isIntersecting}).observe(document.getElementById('hgems'));const loop=t=>{if(onScreen&&!document.hidden&&t-last>33){last=t;frame()}if(!still.matches)requestAnimationFrame(loop)};
 frame();hs.forEach(el=>el.classList.add('on'));requestAnimationFrame(loop);idle(step);
 }catch(e){console.warn('3D glass unavailable',e);document.documentElement.classList.add('nogem')}

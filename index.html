@@ -289,34 +289,21 @@ setModeBtn();mq.addEventListener('change',()=>{setModeBtn();paint(performance.no
 new MutationObserver(()=>{setModeBtn();paint(performance.now(),true)}).observe(root,{attributes:true});
 const cv=$('#sky'),cx=cv.getContext('2d');let SW=0,SH=0;const DPR=Math.min(1.5,devicePixelRatio||1);
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-const STARS=Array.from({length:200},()=>({x:rnd(),y:rnd(),r:rnd()*1.1+.25,ph:rnd()*6.3,sp:.4+rnd()*1.4,big:rnd()<.05,z:rnd()}));
-let mx=-1,my=-1,hx=-1,hy=-1,idle=0,pmx=-1,pmy=-1,scrollT=0;const TR=[];addEventListener('scroll',()=>{scrollT=performance.now();TR.length=0;if(mx>=0){hx=mx;hy=my;pmx=mx;pmy=my}},{passive:true});
-addEventListener('pointermove',e=>{lastMv=performance.now();const bb=cv.getBoundingClientRect();mx=(e.clientX-bb.left)*(SW/bb.width||1);my=(e.clientY-bb.top)*(SH/bb.height||1);if(hx<0){hx=mx;hy=my;pmx=mx;pmy=my}},{passive:true});
-/* liquid: a small wave field, pushed around by the cursor like a hand in bathwater */
-const CELL=7;let GW=0,GH=0,A,B,wc,wctx,wimg,BASE;const CL=new Float32Array(100);for(let i=0;i<100;i++)CL[i]=.5+.5*Math.cos(i/20*2*Math.PI/5);const pat=(u,v)=>{const a=CL[((u*20|0)%100+100)%100]*CL[((v*20|0)%100+100)%100];const a2=a*a*a;return a2*a2};
-const size=()=>{const bb=cv.getBoundingClientRect();SW=Math.max(1,bb.width);SH=Math.max(1,bb.height);cv.width=SW*DPR;cv.height=SH*DPR;cx.setTransform(DPR,0,0,DPR,0,0);GW=Math.ceil(SW/CELL)+2;GH=Math.ceil(SH/CELL)+2;A=new Float32Array(GW*GH);B=new Float32Array(GW*GH);wc=document.createElement('canvas');wc.width=GW;wc.height=GH;wctx=wc.getContext('2d');wimg=wctx.createImageData(GW,GH);BASE=new Uint8ClampedArray(GW*GH*3);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=(y*GW+x)*3;BASE[i]=249-4*pat(x,y);BASE[i+1]=245-4*pat(x,y);BASE[i+2]=238-4*pat(x,y)}};
-const push=(x,y,amt)=>{const gx=Math.round(x/CELL)+1,gy=Math.round(y/CELL)+1;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const X=gx+i,Y=gy+j;if(X<1||Y<1||X>=GW-1||Y>=GH-1)continue;const f=Math.exp(-(i*i+j*j)/4);A[Y*GW+X]+=amt*f}};
+const STARS=Array.from({length:200},()=>({x:rnd(),y:rnd(),r:rnd()*1.1+.25,ph:rnd()*6.3,sp:.4+rnd()*1.4,big:rnd()<.05}));
+/* water: a faint, still dot pattern, drawn once */
+const CELL=7;const CL=new Float32Array(100);for(let i=0;i<100;i++)CL[i]=.5+.5*Math.cos(i/20*2*Math.PI/5);const pat=(u,v)=>{const a=CL[u*20%100|0]*CL[v*20%100|0];const a2=a*a*a;return a2*a2};
+let water=null;const size=()=>{const bb=cv.getBoundingClientRect();SW=Math.max(1,bb.width);SH=Math.max(1,bb.height);cv.width=SW*DPR;cv.height=SH*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+const GW=Math.ceil(SW/CELL)+2,GH=Math.ceil(SH/CELL)+2;water=document.createElement('canvas');water.width=GW;water.height=GH;const wx=water.getContext('2d'),im=wx.createImageData(GW,GH),D=im.data;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const o=(y*GW+x)*4,q=4*pat(x,y);D[o]=249-q;D[o+1]=245-q;D[o+2]=238-q;D[o+3]=255}wx.putImageData(im,0,0)};
 const star4=(x,y,s,col)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(x,y-s);cx.quadraticCurveTo(x,y,x+s,y);cx.quadraticCurveTo(x,y,x,y+s);cx.quadraticCurveTo(x,y,x-s,y);cx.quadraticCurveTo(x,y,x,y-s);cx.fill()};
-let DK=null,wave=1,lastMv=0,lastP=0;setInterval(()=>{DK=isDark()},700);
+let DK=null,lastP=0;setInterval(()=>{if(isDark()!==DK)paint(performance.now(),true)},700);
 const paint=(now,force)=>{const t=still.matches?0:now/1000,d=force||DK===null?(DK=isDark()):DK;
-if(d){cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,SW,SH);const ox=hx<0?0:hx/SW-.5,oy=hy<0?0:hy/SH-.5;
+if(d){cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,SW,SH);
 cx.globalCompositeOperation='lighter';[[.2,.25,'60,80,190'],[.85,.8,'110,60,190']].forEach((q,i)=>{const x=(q[0]+Math.sin(t*.04+i*2)*.04)*SW,y=(q[1]+Math.cos(t*.035+i)*.04)*SH,r=Math.max(SW,SH)*.5;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${q[2]},.12)`);g.addColorStop(1,`rgba(${q[2]},0)`);cx.fillStyle=g;cx.fillRect(0,0,SW,SH)});
-STARS.forEach(p=>{const a=.2+.75*Math.pow((Math.sin(t*p.sp+p.ph)+1)/2,3),x=(p.x-ox*.03*p.z)*SW,y=(p.y-oy*.03*p.z)*SH;if(p.big)star4(x,y,3+p.r*2.5,`rgba(225,235,255,${a})`);else{cx.fillStyle=`rgba(228,236,255,${a*.85})`;cx.beginPath();cx.arc(x,y,p.r,0,6.3);cx.fill()}});
-if(mx>=0){const scr=now-scrollT<120,sp=Math.hypot(mx-hx,my-hy);hx=mx;hy=my;idle=sp<.6&&!scr?Math.min(idle+1,999):0;if(!scr){TR.push([hx,hy]);if(TR.length>30)TR.shift()}
-cx.globalCompositeOperation='source-over';cx.lineCap='round';cx.lineJoin='round';const N=TR.length;for(let k=0;k<6;k++){const st0=Math.floor(N*k/7);if(N-st0<3)continue;cx.strokeStyle=`rgba(${130+k*10},${170-k*6},255,${.05+k*.012})`;cx.lineWidth=2+k*2.6;cx.beginPath();cx.moveTo(TR[st0][0],TR[st0][1]);for(let i=st0+1;i<N-1;i++){const mxp=(TR[i][0]+TR[i+1][0])/2,myp=(TR[i][1]+TR[i+1][1])/2;cx.quadraticCurveTo(TR[i][0],TR[i][1],mxp,myp)}cx.lineTo(TR[N-1][0],TR[N-1][1]);cx.stroke()}cx.globalCompositeOperation='lighter';
-const pul=idle>12?(Math.sin(t*2.2)+1)/2:0,R=11+pul*7;const g=cx.createRadialGradient(hx,hy,0,hx,hy,R*2.2);g.addColorStop(0,`rgba(215,228,255,${.55+pul*.15})`);g.addColorStop(.35,`rgba(140,160,255,${.22+pul*.1})`);g.addColorStop(1,'rgba(150,120,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(hx,hy,R*2.2,0,6.3);cx.fill()}
+STARS.forEach(p=>{const a=.2+.75*Math.pow((Math.sin(t*p.sp+p.ph)+1)/2,3),x=p.x*SW,y=p.y*SH;if(p.big)star4(x,y,3+p.r*2.5,`rgba(225,235,255,${a})`);else{cx.fillStyle=`rgba(228,236,255,${a*.85})`;cx.beginPath();cx.arc(x,y,p.r,0,6.3);cx.fill()}});
 cx.globalCompositeOperation='source-over';return}
-/* water */
-const scrolling=now-scrollT<120;if(scrolling){for(let q=0;q<A.length;q++){A[q]*=.82;B[q]*=.82}}if(mx>=0&&!scrolling){if(hx<0){hx=mx;hy=my;pmx=hx;pmy=hy}hx+=(mx-hx)*.55;hy+=(my-hy)*.55;const dx=hx-pmx,dy=hy-pmy,dist=Math.hypot(dx,dy);if(dist>.15){const n=Math.max(1,Math.ceil(dist/(CELL*.5)));const amt=Math.min(dist,22)*.32;for(let k=1;k<=n;k++)push(pmx+dx*k/n,pmy+dy*k/n,-amt/n)}pmx=hx;pmy=hy}
-if(!still.matches){for(let y=1;y<GH-1;y++){const r=y*GW;for(let x=1;x<GW-1;x++){const i=r+x;B[i]=((A[i-1]+A[i+1]+A[i-GW]+A[i+GW])*.5-B[i])*.984}}const tmp=A;A=B;B=tmp;let en=0;for(let q=0;q<A.length;q+=5){const v=A[q]<0?-A[q]:A[q];if(v>en)en=v}wave=en}
-const D=wimg.data;
-for(let y=0;y<GH;y++){const r=y*GW;for(let x=0;x<GW;x++){const i=r+x;let sx=0,sy=0;if(x>1&&x<GW-2&&y>1&&y<GH-2){sx=(A[i-1]+A[i-1-GW]+A[i-1+GW]-A[i+1]-A[i+1-GW]-A[i+1+GW])/3;sy=(A[i-GW]+A[i-GW-1]+A[i-GW+1]-A[i+GW]-A[i+GW-1]-A[i+GW+1])/3}
-const o=i*4;if((sx<0?-sx:sx)+(sy<0?-sy:sy)<.004){D[o]=BASE[i*3];D[o+1]=BASE[i*3+1];D[o+2]=BASE[i*3+2];D[o+3]=255;continue}const hl=(sx*.42+sy*.62);const u=x,v=y;
-const hh=hl*.6;let R=249+hh-4*pat(u+sx*.05,v+sy*.05),G=245+hh*.97-4*pat(u+sx*.065,v+sy*.065),Bc=238+hh*.9-4*pat(u+sx*.08,v+sy*.08);
-D[o]=R<200?200:R>255?255:R;D[o+1]=G<200?200:G>255?255:G;D[o+2]=Bc<200?200:Bc>255?255:Bc;D[o+3]=255}}
-wctx.putImageData(wimg,0,0);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(wc,-CELL,-CELL,GW*CELL,GH*CELL)};
-/* only redraw as often as needed: full speed while the cursor or page moves, 30fps for twinkling stars, and not at all once the water is still */
-const loop=now=>{if(!document.hidden&&!still.matches){const act=now-Math.max(lastMv,scrollT)<700;if(DK){if(act||now-lastP>=32){lastP=now;paint(now)}}else if(act||wave>.02)paint(now)}requestAnimationFrame(loop)};
+cx.globalCompositeOperation='source-over';cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(water,-CELL,-CELL,water.width*CELL,water.height*CELL)};
+/* stars twinkle at 30fps; the water is still, so it is only drawn when the size or theme changes */
+const loop=now=>{if(DK&&!document.hidden&&!still.matches&&now-lastP>=32){lastP=now;paint(now)}requestAnimationFrame(loop)};
 size();paint(0,true);requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint(performance.now(),true)});new ResizeObserver(()=>{const bb=cv.getBoundingClientRect();if(Math.abs(bb.width-SW)>.5||Math.abs(bb.height-SH)>.5){size();paint(performance.now(),true)}}).observe(cv);
 /* ink: broad brush strokes that flow and grow along a curve as the page scrolls */
 {const ic=document.getElementById('ink'),ix=ic.getContext('2d');let IW=0,IH=0,sy=scrollY,ty=scrollY;const DP=Math.min(1.5,devicePixelRatio||1);
